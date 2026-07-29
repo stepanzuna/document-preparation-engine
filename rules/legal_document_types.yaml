@@ -1,0 +1,244 @@
+# JSON-to-Markdown Type Mappings for Czech Legal Documents
+# Used by transformers/json_transformer.py
+
+version: "1.0"
+description: "Mapping rules for Czech legal document fragments (zákon, vyhláška)"
+
+# Virtual types (containers only, no direct Markdown output)
+virtual_types:
+  - Virtual_Document
+  - Virtual_Prefix
+  - Virtual_Norma
+  - Virtual_Postfix
+  - Virtual_Prilohy
+  - Virtual_PPC
+  - Virtual_Zaver
+  - Virtual_Novela
+
+# Type-to-Markdown mappings
+mappings:
+  
+  # ============================================================================
+  # DOCUMENT HEADER SECTION (Prefix_*)
+  # ============================================================================
+  
+  Prefix_Number:
+    template: "# Zákon č. {content} Sb."
+    description: "Main document number (e.g., '258')"
+    
+  Prefix_Type:
+    template: "**{content}**"
+    description: "Document type (e.g., 'ZÁKON')"
+    
+  Prefix_Title:
+    template: "## {content}\n"
+    description: "Full title of the law"
+    
+  Prefix_Date:
+    template: "*{content}*\n"
+    description: "Date of enactment (e.g., 'ze dne 14. července 2000')"
+    
+  Prefix:
+    template: "> {content}\n"
+    description: "Preamble text (e.g., 'Parlament se usnesl...')"
+
+  # ============================================================================
+  # HIERARCHICAL SECTIONS (Structural elements)
+  # ============================================================================
+  
+  Cast:
+    template: "\n\n# {content}"
+    extract_pattern: "<var>(.+?)</var>"
+    description: "Part (ČÁST PRVNÍ, ČÁST DRUHÁ...)"
+    
+  Hlava:
+    template: "\n## {content}"
+    extract_pattern: "<var>(.+?)</var>"
+    description: "Chapter/Head (HLAVA I, HLAVA II...)"
+    
+  Dil:
+    template: "\n### {content}"
+    extract_pattern: "<var>(.+?)</var>"
+    description: "Division (Díl 1, Díl 2...)"
+    
+  Nadpis_pod:
+    template: "#### {content}"
+    description: "Sub-heading (section title without numbering)"
+    
+  Nadpis_nad:
+    template: "#### {content}"
+    description: "Super-heading (above a section)"
+
+  # ============================================================================
+  # LEGAL CONTENT NODES
+  # ============================================================================
+  
+  Paragraf:
+    template: "\n\n### {content}"
+    extract_pattern: "<var>(.+?)</var>"
+    description: "Section marker (§ 1, § 2...)"
+    
+  Odstavec_Dc:
+    template: "**{number}** {text}"
+    extract_pattern: "<var>\\((\\d+)\\)</var>\\s*(.+)"
+    groups:
+      - number
+      - text
+    description: "Numbered paragraph ((1), (2)...)"
+    
+  Pismeno_Lb:
+    template: "- **{letter}** {text}"
+    extract_pattern: "<var>([a-z]\\))</var>\\s*(.+)"
+    groups:
+      - letter
+      - text
+    indent_by_depth: true
+    description: "Lettered item (a), b), c)...)"
+    
+  Bod_Dd:
+    template: "  {number} {text}"
+    extract_pattern: "<var>(\\d+\\.)</var>\\s*(.+)"
+    groups:
+      - number
+      - text
+    description: "Numbered point (1., 2., 3....)"
+    
+  Pokracovani_Text:
+    template: "{content}"
+    merge_with_previous: true
+    description: "Continuation text (follows previous element)"
+
+  # ============================================================================
+  # APPENDIX TYPES
+  # ============================================================================
+
+  Hlavicka_priloha:
+    template: "\n\n## {content}"
+    extract_pattern: "<var>(.+?)</var>"
+    description: "Appendix header (Příloha č. 1, Příloha č. 2...)"
+
+  Block_Priloha:
+    template: ""
+    description: "Appendix container (no content)"
+
+  Nadpis:
+    template: "#### {content}"
+    heading_by_depth: true
+    description: "Generic heading — depth-dependent level (h4→H3, h5→H4)"
+
+  Tabulka:
+    template: "\n\n{content}\n"
+    raw_html: true
+    description: "HTML table — passthrough with attribute sanitization"
+
+  Poznamka:
+    template: "\n\n> {content}"
+    extract_pattern: "<var>\\*?</var>\\s*(.*)"
+    description: "Note/footnote text"
+
+  PPC:
+    template: "[^({ref})] {text}"
+    extract_pattern: "<var>\\^\\((\\d+)\\)\\)</var>\\s*(.*)"
+    groups:
+      - ref
+      - text
+    description: "Footnote reference (Poznámka pod čarou)"
+
+  Vztah_K:
+    template: "\n\n*{content}*"
+    description: "Reference clause (K § 37 zákona)"
+
+  Postfix:
+    template: "\n\n{content}"
+    description: "Document postfix (signature lines, dates)"
+
+  Oddil:
+    template: "\n#### {content}"
+    extract_pattern: "<var>(.+?)</var>"
+    description: "Section (Oddíl 1, Oddíl 2...)"
+
+  Pododdil:
+    template: "\n##### {content}"
+    extract_pattern: "<var>(.+?)</var>"
+    description: "Sub-section"
+
+  Clanek:
+    template: "\n\n### {content}"
+    extract_pattern: "<var>(.+?)</var>"
+    description: "Article (Článek 1, Článek 2...)"
+
+  Priloha:
+    template: "{content}"
+    description: "Appendix content text"
+
+  Bod_Ld:
+    template: "  {number} {text}"
+    extract_pattern: "<var>([a-z0-9]+[\\.)\\)])</var>\\s*(.+)"
+    groups:
+      - number
+      - text
+    description: "Lower-case numbered/lettered point"
+
+  Bod_Rd:
+    template: "  {number} {text}"
+    extract_pattern: "<var>([IVXivx]+\\.?)</var>\\s*(.+)"
+    groups:
+      - number
+      - text
+    description: "Roman numeral point"
+
+  Pred_Odrazka:
+    template: "{content}"
+    description: "Before-bullet introductory text"
+
+  Po_Odrazka:
+    template: "{content}"
+    description: "After-bullet concluding text"
+
+  Uni_Odrazka:
+    template: "- {content}"
+    description: "Universal bullet point"
+
+  Odrazka_Db:
+    template: "- {content}"
+    description: "Dash bullet point"
+
+  Obecny_text:
+    template: "{content}"
+    description: "General/generic text block"
+
+  Prefix_Author:
+    template: "**{content}**"
+    description: "Author in document prefix"
+
+  # Structural containers (no content)
+  Block_Zrusovaci_Ustanoveni:
+    template: ""
+    description: "Repealing provisions container"
+
+  Block_Ucinnostni_Ustanoveni:
+    template: ""
+    description: "Effectiveness provisions container"
+
+  Block_Prechodne_Ustanoveni_Nov:
+    template: ""
+    description: "Transitional provisions container"
+
+  Block_Citace:
+    template: ""
+    description: "Citation block container"
+
+# ============================================================================
+# REFERENCE HANDLING
+# ============================================================================
+
+references:
+  int_odkaz:
+    pattern: '<a[^>]*class="int_odkaz"[^>]*>([^<]+)</a>'
+    template: "[{text}]"
+    description: "Internal reference within the document"
+    
+  ext_odkaz:
+    pattern: '<a[^>]*class="ext_odkaz"[^>]*href="([^"]*)"[^>]*>([^<]+)</a>'
+    template: "[{text}]({href})"
+    description: "External reference to another law"

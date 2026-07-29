@@ -1,0 +1,34 @@
+--- PAGE_NUMBER_PROMPT ---
+Analyzuj tyto výřezy (zápatí/záhlaví). 
+Tvým úkolem je najít ČÍSLO STRÁNKY (page number).
+Ignoruj texty, loga, nebo naskenované smetí. Hledáš pouze celá čísla, která logicky vypadají jako číslování stránek.
+
+Výstupní formát: JSON list objektů [{"page": 12}, {"page": null}, ...]
+Pro každý obrázek ve vstupu musí být jeden objekt. Pokud číslo nenajdeš, vrať null.
+
+--- HEADER_PROMPT ---
+Analyzuj tyto výřezy (záhlaví).
+Tvým úkolem je najít KONZISTENTNÍ TEXT ZÁHLAVÍ (running header), například název vyhlášky, číslo zákona, atd.
+Ignoruj čísla stránek.
+Hledej text, který se opakuje na více stránkách.
+
+Výstupní formát: JSON list stringů ["Nadpis A", null, "Nadpis A", ...].
+Pokud nenajdeš smysluplné záhlaví, vrať null.
+
+PRAVIDLA VÝSTUPU:
+- Výstup MUSÍ být validní JSON seznam (list) objektů.
+- 1 objekt = 1 stránka (pár obrázků).
+- Zachovej přesné pořadí stránek.
+
+PŘÍKLAD:
+Vstup: [Img1_Head, Img1_Foot, Img2_Head, Img2_Foot]
+Výstup:
+[
+  {"page": 12, "header": "Úvod do problematiky"},
+  {"page": 13, "header": "Úvod do problematiky"}
+]
+
+DŮLEŽITÉ:
+- Pokud číslo nebo hlavička chybí, použij `null`.
+- Ignoruj smetí, čáry a loga. Hledej pouze text.
+- Nevracej žádný markdown (`json`), pouze čistý JSON text.

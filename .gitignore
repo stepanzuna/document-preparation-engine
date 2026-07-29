@@ -1,0 +1,61 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environment
+# Wildcard forms also catch backups like venv_py39_backup/
+venv*/
+.venv*/
+env/
+ENV/
+
+# IDE / local tooling config
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+# history.db contains processed source documents (CSN/EN standards) — never publish
+*.db
+*.sqlite3
+
+# Runtime artifacts
+temp_upload.pdf
+*.tmp
+
+# Logs
+*.log
+
+# Backup files
+*.bak
+*.bak.*
+
+# Analysis outputs
+analysis_results.png
+logic_diagram.png
+
+# Working notes — kept locally, not part of the published repo.
+# Both describe a pre-cleanup state of the codebase that no longer exists.
+docs/audits/
+process_notes/lessons_learned.md
