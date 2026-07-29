@@ -6,7 +6,10 @@
 ![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![Gemini](https://img.shields.io/badge/OCR-Gemini%20Vision-4285F4?logo=googlegemini&logoColor=white)
 
-<!-- TODO: screenshot of the Main Processing tab and the Chunking Studio tab -->
+![Main Processing tab](docs/screenshots/01-main-processing.png)
+
+*One uploader for all three pathways — a scan, a DOCX or an e-Sbírka JSON export — with the
+canonical Markdown output shown in an editable source view.*
 
 ---
 
@@ -61,6 +64,11 @@ Pismeno_Lb:    "- **{letter}** {text}"  # → - **a)** Item text
 The consequence matters for retrieval: **the legal text is byte-exact.** There is no model in the loop, no transcription error, no run-to-run variance — and the `Část → Hlava → Díl → §` hierarchy arrives as explicit structure rather than something a parser has to infer from formatting. OCR is reserved for what genuinely only exists on paper: older printed ČSN standards and scanned appendices.
 
 Everything runs behind a local Streamlit UI with three tabs: **Main Processing** (convert), **Library** (browse and edit past conversions), and **Chunking Studio** (chunk, embed, inspect the embedding space). The UI routes on file type, so a `.json`, a `.docx` and a folder of scans are all just dropped into the same uploader.
+
+![Library tab](docs/screenshots/04-library.png)
+
+*Every conversion is kept in a local SQLite library, re-editable and re-chunkable without
+re-running the expensive conversion step.*
 
 ---
 
@@ -122,6 +130,20 @@ The `parent_id` fix matters as much as the chunk sizes: headers used to point at
 
 The engine has processed 96 documents (~11.4 M characters) to date.
 
+### Verifying the result, not assuming it
+
+Chunk quality is not something you can eyeball from the Markdown, so the Chunking Studio
+measures the embedding space directly:
+
+![Embedding space coherence](docs/screenshots/03-embedding-coherence.png)
+
+The **smoothing ratio** is the number that matters — global similarity divided by
+neighbour similarity. As it approaches 1.0, a neighbouring chunk becomes indistinguishable
+from a random one and retrieval degrades into noise. The run above sits at 0.751 against a
+0.85 alarm threshold, with local coherence at 0.694: neighbours are related, but still
+distinct. The block structure along the heatmap diagonal is `§` grouping made visible —
+each bright square is one paragraph holding together as a unit.
+
 ---
 
 ## Output schema
@@ -151,6 +173,12 @@ The contract with the downstream RAG system:
 | `paragraph_part` | A slice of a paragraph or `§` that exceeded 512 tokens |
 | `table_header` | The header row of a table |
 | `table_row` | One data row, linearised for embedding |
+
+![Generated chunks](docs/screenshots/02-chunk-schema.png)
+
+*Real output for Zákon č. 2 Sb.: the root `header` chunk points at the document `source_id`,
+the next chunk points back at the root, and `header_path` carries the full breadcrumb the
+RAG system needs to cite the passage.*
 
 ---
 
